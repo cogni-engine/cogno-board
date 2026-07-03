@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  background: var(--page, #181818);
+  color: #ededed;
+  font-family:
+    'Geist',
+    -apple-system,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.app-head {
+  padding: 8px 16px 4px;
+}
+
+.app-head h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.app-head p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #8f8f8f;
+}
