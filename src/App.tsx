@@ -71,8 +71,8 @@ export default function App() {
   return (
     <main className="app">
       <header className="app-head">
-        <h1>Cogno Board</h1>
-        <p>Drag a card between columns, or a column by its handle.</p>
+        <h1>Relay</h1>
+        <p>The team workboard — drag a card between columns, or a column by its handle.</p>
       </header>
       <BoardView initialColumns={COLUMNS} />
     </main>

@@ -1,13 +1,13 @@
-# Cogno Board
+# Relay
 
-The drag-and-drop task board that powers [Cogno](https://cogno.app), extracted
-as a standalone React component. No drag library — a small pointer-event layer
-drives both card moves and column reordering, so the component stays
-dependency-free and testable in jsdom.
+The team workboard. Columns, cards, and a drag layer that feels like holding
+something — no drag library, no dependencies beyond React. A small
+pointer-event layer drives both card moves and column reordering, so the
+board stays dependency-free and testable in jsdom.
 
 ```
 npm install
-npm run dev       # board with seeded demo data on http://localhost:5173
+npm run dev       # Relay with seeded demo data on http://localhost:5173
 npm test          # vitest (jsdom)
 npm run lint      # eslint
 npm run build     # tsc + vite
@@ -15,13 +15,13 @@ npm run build     # tsc + vite
 
 ## Layout
 
-- `src/board/BoardView.tsx` — the component: columns, cards, and the pointer
+- `src/board/BoardView.tsx` — the board: columns, cards, and the pointer
   drag layer (`pointerdown` on a card or a column handle, `pointerover` to
   resolve the target, `pointerup` to commit)
 - `src/board/types.ts` — `ColumnData` / `CardData`
 - `src/board/persistOrder.ts` — optimistic order persistence; the UI reorders
   immediately and the API catches up in the background
-- `src/App.tsx` — a seeded demo shell in Cogno's dark theme
+- `src/App.tsx` — the app shell, seeded with the team's own board
 
 ## Usage
 
@@ -36,5 +36,6 @@ key in `index` and its `cards`.
 
 ---
 
-*This is the board component featured in Cogno's public demo; the repository
-is its real, working codebase.*
+*Relay is the product built by the fictional team in
+[Cogno](https://cogno.app)'s public demo; this repository is its real,
+working codebase.*
