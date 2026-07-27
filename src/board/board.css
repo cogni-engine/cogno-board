@@ -88,7 +88,14 @@
 }
 
 .card.is-dragging {
-  opacity: 0.45;
+  background: none;
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+.card.is-dragging .card-title,
+.card.is-dragging .card-meta {
+  visibility: hidden;
 }
 
 .card-title {
@@ -111,4 +118,31 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 1px 7px;
+}
+
+.column.is-over {
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+}
+
+.column,
+.card {
+  transition:
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  transform: translate(-50%, -10px);
+  width: 240px;
+  background: #232323;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink-1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }

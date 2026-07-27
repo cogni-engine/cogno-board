@@ -70,7 +70,15 @@ describe('BoardView', () => {
       'Backlog',
       'Done',
     ]);
-    expect(persistOrder).toHaveBeenCalledTimes(1);
+    expect(persistOrder).toHaveBeenCalledWith(100);
+  });
+
+  it('is a no-op when a column is dropped on itself', () => {
+    const board = renderBoard();
+    const order = columnOrder(board);
+    dragColumn(board, 1, 1);
+    expect(columnOrder(board)).toEqual(order);
+    expect(persistOrder).not.toHaveBeenCalled();
   });
 
   it('moves a card to the column it is dropped on', () => {
@@ -82,5 +90,26 @@ describe('BoardView', () => {
     expect(
       within(columns[1] as HTMLElement).getByText('Linear import')
     ).toBeDefined();
+  });
+
+  it('shows a ghost that follows the pointer while dragging', () => {
+    const board = renderBoard();
+    firePointer(board.getByText('Linear import'), 'pointerdown');
+    firePointer(document, 'pointermove');
+    expect(board.container.querySelector('.drag-ghost')?.textContent).toBe(
+      'Linear import'
+    );
+    firePointer(document, 'pointerup');
+    expect(board.container.querySelector('.drag-ghost')).toBeNull();
+  });
+
+  it('highlights the column under the pointer', () => {
+    const board = renderBoard();
+    firePointer(board.getByText('Linear import'), 'pointerdown');
+    const columns = board.container.querySelectorAll('.column');
+    firePointer(columns[2], 'pointerover');
+    expect(columns[2].className).toContain('is-over');
+    firePointer(document, 'pointerup');
+    expect(columns[2].className).not.toContain('is-over');
   });
 });
