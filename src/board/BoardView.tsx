@@ -4,15 +4,15 @@ import { persistOrder } from './persistOrder';
 import type { ColumnData } from './types';
 import './board.css';
 
-/** What the pointer was last over during a drag. */
+/** What the pointer was last over during a drag. A same-position drop never
+ *  crosses a column boundary, so a drag can end with no target at all. */
 interface DropTarget {
   id: string;
-  index: number;
 }
 
 interface DragEndEvent {
   active: { id: string };
-  over: DropTarget;
+  over?: DropTarget;
 }
 
 /** Move the column at `from` so it lands in slot `to`. */
@@ -51,29 +51,42 @@ export function BoardView({ initialColumns }: BoardViewProps) {
   const [columns, setColumns] = useState(initialColumns);
   const [draggingColumn, setDraggingColumn] = useState<string | null>(null);
   const [draggingCard, setDraggingCard] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
   const overRef = useRef<DropTarget | undefined>(undefined);
 
   const onDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     const from = columns.findIndex(c => c.id === active.id);
-    setColumns(splice(columns, from, over.index));
-    void persistOrder(columns[over.index].index);
+    const to = columns.findIndex(c => c.id === over?.id);
+    if (from === -1 || to === -1 || from === to) return;
+    const next = splice(columns, from, to);
+    setColumns(next);
+    void persistOrder(next[to].index);
   };
 
   useEffect(() => {
     if (!draggingColumn && !draggingCard) return;
     const endDrag = () => {
       if (draggingColumn) {
-        onDragEnd({ active: { id: draggingColumn }, over: overRef.current! });
+        onDragEnd({ active: { id: draggingColumn }, over: overRef.current });
       } else if (draggingCard && overRef.current) {
         setColumns(moveCard(columns, draggingCard, overRef.current.id));
       }
       overRef.current = undefined;
       setDraggingColumn(null);
       setDraggingCard(null);
+      setOverId(null);
+      setPointer(null);
     };
+    const trackPointer = (e: PointerEvent) =>
+      setPointer({ x: e.clientX, y: e.clientY });
     document.addEventListener('pointerup', endDrag);
-    return () => document.removeEventListener('pointerup', endDrag);
+    document.addEventListener('pointermove', trackPointer);
+    return () => {
+      document.removeEventListener('pointerup', endDrag);
+      document.removeEventListener('pointermove', trackPointer);
+    };
   });
 
   const beginColumnDrag = (id: string) => (e: React.PointerEvent) => {
@@ -90,21 +103,33 @@ export function BoardView({ initialColumns }: BoardViewProps) {
     setDraggingCard(id);
   };
 
-  const registerOver = (id: string, index: number) => () => {
+  const registerOver = (id: string) => () => {
     if (!draggingColumn && !draggingCard) return;
-    overRef.current = { id, index };
+    overRef.current = { id };
+    setOverId(id);
   };
+
+  const ghostColumn = draggingColumn
+    ? columns.find(c => c.id === draggingColumn)
+    : undefined;
+  const ghostCard = draggingCard
+    ? columns.flatMap(c => c.cards).find(c => c.id === draggingCard)
+    : undefined;
 
   return (
     <div className="board">
-      {columns.map((column, index) => (
+      {columns.map(column => (
         <section
           key={column.id}
           aria-label={column.title}
           className={
-            'column' + (draggingColumn === column.id ? ' is-dragging' : '')
+            'column' +
+            (draggingColumn === column.id ? ' is-dragging' : '') +
+            (overId === column.id && draggingColumn !== column.id
+              ? ' is-over'
+              : '')
           }
-          onPointerOver={registerOver(column.id, index)}
+          onPointerOver={registerOver(column.id)}
         >
           <header className="column-head">
             <button
@@ -141,6 +166,11 @@ export function BoardView({ initialColumns }: BoardViewProps) {
           </ul>
         </section>
       ))}
+      {pointer && (ghostCard ?? ghostColumn) && (
+        <div className="drag-ghost" style={{ left: pointer.x, top: pointer.y }}>
+          {ghostCard ? ghostCard.title : ghostColumn?.title}
+        </div>
+      )}
     </div>
   );
 }
